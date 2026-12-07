@@ -1,99 +1,85 @@
 # Make No Mistakes
 
-The 2x risk-proportionate QA workflow. Ask **“do XYZ; make no mistakes”** or
-invoke `$make-no-mistakes`: focused artifact checks for small reversible work;
-Kun Chen's **no-mistakes** pipeline when risk, complexity, repository eligibility
-and authority warrant it; then fresh independent **Crosscheck** QA for substantial
-or risky work. UI changes require live E2E journeys and current desktop/mobile
-screenshots, with ordered interaction and persisted-state evidence where needed.
+Make No Mistakes helps developers and reviewers choose checks that match the
+risk of a change. Crosscheck, its verification engine, checks evidence against
+the exact version under review.
 
-The [umbrella skill](plugins/crosscheck/skills/make-no-mistakes/SKILL.md) selects
-the checks. It does not replace Kun Chen's upstream skill, grant merge/deploy
-authority, install tools automatically or promise zero defects. Install the
-upstream `no-mistakes` skill separately when using that pipeline. Existing
-project allowlists and task delivery-gate selection still apply; installation
-alone is not universal automatic enforcement.
+**Requirements:** Git, a POSIX shell, Python 3.11+ with `venv` and `pip`, and
+network access to fetch Python dependencies. You only need Codex or Claude Code
+if you want to use the skills there.
 
-## Crosscheck verification engine
+## Quickstart
 
-Crosscheck is the 2x-maintained, open-source verification gate for completed work.
-Its deterministic runtime binds evidence to an exact target and returns `PASS`,
-`FAIL`, or `BLOCKED`. Only PASS clears that target. A later change or expired
-result requires fresh verification. PASS grants no merge, closure, deployment,
-or account-change authority.
-
-**Runtime baseline: 0.3.0-rc.1**, released September 7, 2026. The runtime,
-schemas, approved `$crosscheck` skill and four references remain unchanged by
-the umbrella rename. The existing `qa-agent` plugin and
-`$independent-verification` skill remain unchanged and usable; they do not
-automatically enforce the new runtime.
-
-## Install the runtime
-
-Requires Python 3.11 or later. From this repository checkout:
+Install the Crosscheck `0.3.0-rc.1` candidate from source. No model account is
+needed for the runtime or this smoke check.
 
 ```bash
+git clone https://github.com/2xgrowthagency/make-no-mistakes.git
+cd make-no-mistakes
 ./scripts/install-runtime.sh .venv-crosscheck
-.venv-crosscheck/bin/crosscheck --help
+.venv-crosscheck/bin/crosscheck evaluate --help
 ```
 
-The installer creates a new isolated environment and refuses to overwrite an
-existing one. This repository is the canonical source:
-`2xgrowthagency/make-no-mistakes`, renamed from `2xgrowthagency/crosscheck`
-(originally `2xgrowthagency/independent-qa-agent`). Repository history is retained;
-the engine, Python package, receipt schemas and existing commands keep their names.
-The Python distribution is `crosscheck-verifier`; no package registry release
-has been published. Install the reviewed checkout, not an assumed registry package.
+The installer creates `.venv-crosscheck` and refuses to overwrite an existing
+environment. The last command lists what you need to evaluate a target.
 
-## Codex candidate installation
+## When to use it
 
-From a reviewed candidate checkout, register that local repository:
+- For small, reversible edits, the [Make No Mistakes skill](plugins/crosscheck/skills/make-no-mistakes/SKILL.md)
+  starts with the diff and the finished work. For higher-risk code changes, it
+  calls for focused tests and fresh independent verification. Kun Chen's
+  upstream `no-mistakes` skill and CLI are separate and only apply when the
+  repository is eligible and their use is authorized.
+- Use Crosscheck when you can supply evidence and a fresh read of the exact
+  target. UI checks need a live run and current desktop and mobile screenshots.
+  Record interactions in order for multi-step flows and verify persisted changes
+  when the workflow writes data.
+- Crosscheck does not run your tests, launch a verifier, or make the target
+  read-only. It cannot guarantee zero defects. A valid `PASS` clears only the
+  checked target, not a merge or deployment decision.
+
+## Optional skill setup
+
+The skills are separate from the Python runtime. Run these commands from a
+checkout you've reviewed.
+
+### Codex
+
+Use a Codex CLI that supports `codex plugin marketplace add` and `codex plugin add`.
 
 ```bash
-codex plugin marketplace add /path/to/reviewed-crosscheck-checkout
+codex plugin marketplace add "$PWD"
 codex plugin add crosscheck@independent-qa-agent
 ```
 
-Start a fresh task and invoke `$make-no-mistakes` for the umbrella workflow or
-`$crosscheck` for independent verification only. Both skills ship in the same
-compatible `crosscheck` plugin. This installs the instructions;
-install the runtime separately using the command above. The marketplace retains
-its machine name `independent-qa-agent` to preserve installed references; its
-visible name is Make No Mistakes. Existing plugin identifiers remain stable.
+Start a fresh task and invoke `$make-no-mistakes` to choose checks or `$crosscheck`
+for independent verification. `independent-qa-agent` is the marketplace ID.
 
-The legacy installation remains `qa-agent@independent-qa-agent`, invoking
-`$independent-verification`. Existing users can keep it alongside Crosscheck.
+### Claude Code
 
-## Claude Code installation
+Replace `/path/to/target-project` with an existing project directory.
 
 ```bash
 ./scripts/install-claude-skill.sh /path/to/target-project crosscheck
 ./scripts/install-claude-skill.sh /path/to/target-project make-no-mistakes
 ```
 
-The first command copies the approved verifier skill and four references into
-`.claude/skills/crosscheck/`. Start a fresh Claude Code session in that project
-and invoke `/crosscheck`. Runtime installation is separate. The installer
-refuses to overwrite existing instructions or copy an incomplete managed package.
-The second installs the umbrella skill; it requires the installed Crosscheck
-package first. Invoke `/make-no-mistakes` for the umbrella or `/crosscheck` for
-verification only. Authenticated Claude execution is not claimed by copy tests.
+The installer writes to the project's `.claude/skills/` and won't overwrite
+existing skills. Install `crosscheck` first, then `make-no-mistakes`. Start a
+fresh session in that project and invoke `/make-no-mistakes` or `/crosscheck`.
 
-Omitting `crosscheck` retains the legacy default: the unchanged
-`.claude/skills/independent-verification/` package, invoked with
-`/independent-verification`. Actual harness discovery and invocation are separate
-checks from Python entry points and filesystem copying; see the
-[isolated harness checks](docs/integrations.md#instruction-discovery).
+See the [migration guide](docs/migration.md) for existing installations and
+the [instruction discovery checks](docs/integrations.md#instruction-discovery)
+for testing skill loading separately from installation.
 
 ## Runtime usage
 
-A trusted fresh verifier collects observations and a current target readback.
-The runtime checks those inputs; it does not launch an agent, execute producer
-commands, enforce an operating-system sandbox, or prove that an attestation is true.
-The harness must provide execution separation and a read-only target.
+A fresh, independent verifier supplies the evidence manifest and current target
+snapshot. The caller must keep the target read-only and the verifier separate
+from whoever produced the work.
 
 ```bash
-crosscheck evaluate \
+.venv-crosscheck/bin/crosscheck evaluate \
   --manifest /path/to/evidence/evidence-manifest.json \
   --evidence-root /path/to/evidence \
   --current-target /path/to/current-target.json \
@@ -101,41 +87,17 @@ crosscheck evaluate \
   --output /path/to/new-private-report-directory
 ```
 
-The output contains `qa-report.md`, `evidence-manifest.json`, and
-`crosscheck-receipt.json`. Keep the original artifact bundle alongside the reports;
-manifest artifact paths resolve against `--evidence-root`. A missing receipt means
-an incomplete run. Exit codes are 0 for PASS, 1 for FAIL, and 2 for BLOCKED or an
-invalid/unavailable contract. A malformed contract cannot issue a valid receipt.
+Keep the report and receipt with the original evidence. Exit codes are `0` for
+`PASS`, `1` for `FAIL`, and `2` for `BLOCKED` or invalid inputs. Before relying on
+a stored result, run `.venv-crosscheck/bin/crosscheck verify-receipt` with a fresh
+target snapshot, the same evidence inputs and `--receipt /path/to/receipt.json`
+instead of `--output`. A changed target or expired result needs new verification.
 
-Before consuming a stored result, run `crosscheck verify-receipt` with the same
-inputs and `--receipt /path/to/crosscheck-receipt.json`, omitting `--output`.
-It reads `qa-report.md` beside the receipt, or the exact file specified by
-`--report`. Missing or changed report bytes fail closed. Validated PASS, FAIL and
-BLOCKED receipts retain exit codes 0, 1 and 2, respectively; invalid or stale
-inputs return BLOCKED with exit 2. Receipt schema 1.1 requires report hashes and
-criterion totals; pre-release 1.0 receipts cannot clear this revised gate.
-The current-target file must be freshly read by the trusted harness each time.
-Never use a comment, old target snapshot or `gate_cleared` boolean as approval.
-
-The unreleased `final-boss` CLI remains an alias and still writes
-`final-boss-receipt.json`; Python `final_boss` imports share the Crosscheck runtime.
-Stored Final Boss report/receipt pairs remain readable only when their exact
-original bytes, bound target and freshness still validate. New reports and
-comments use Crosscheck; exact legacy comment markers are reconciled in place.
-See the migration matrix for installed legacy skill identities, which remain unchanged.
-
-## Supported targets and evidence
-
-The [profile policy](plugins/crosscheck/runtime/crosscheck/profiles.json) defines
-inputs, checks, evidence, failure modes, stop conditions and PASS meaning for
-code/PR, UI, interactive workflows, documents, data, operations, decisions and
-QA processes. Multiple criteria can use different profiles in one bound target.
-
-See the [contract reference](docs/contracts.md),
-[synthetic screenshot and interaction bundle](examples/evidence),
-[PASS/FAIL/BLOCKED comment examples](examples/comments),
-[integration interfaces](docs/integrations.md), and
-[migration matrix](docs/migration.md).
+See the [runtime contracts](docs/contracts.md),
+[supported target types](plugins/crosscheck/runtime/crosscheck/profiles.json),
+[synthetic evidence bundle](examples/evidence),
+[example result comments](examples/comments) and
+[integration interfaces](docs/integrations.md).
 
 ## Development
 
@@ -148,10 +110,7 @@ python3 -m venv .venv
 git diff --check
 ```
 
-CI checks Python 3.11, 3.12 and 3.14. Optional screenshot recapture uses Playwright
-1.58.0 and `scripts/capture-demo.py`; normal tests replay fixed synthetic bytes
-and never launch a browser, access credentials, or call a model.
 See [contribution and release requirements](CONTRIBUTING.md).
 
 [MIT license](LICENSE). Migration behavior derives from John Chan’s public v0.2.1
-implementation; private company instructions are not included.
+implementation.

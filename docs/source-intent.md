@@ -1,6 +1,6 @@
 # Human intent from source issue 1
 
-Source: https://github.com/2xgrowthagency/crosscheck/issues/1
+Source: https://github.com/2xgrowthagency/workboard-verify/issues/1
 
 > Audit it for improvements now that we’re on Astra; make it more robust depending on the type of task or decision being QA’d; improve completion evidence such as screenshots and videos; and rebrand it to Final Boss. It should run after the assignment and/or No Mistakes, use an ephemeral independent agent with fresh context, remain read-only, publish a plain-language PASS/FAIL report to the worker thread and GitHub, and remain an open-source project maintained under 2x.
 

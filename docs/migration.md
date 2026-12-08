@@ -1,8 +1,8 @@
 # Migration and compatibility
 
-## Make No Mistakes umbrella
+## workboard-verify umbrella
 
-The project is now `2xgrowthagency/make-no-mistakes`, retaining the same repository
+The project is now `2xgrowthagency/workboard-verify`, retaining the same repository
 identity and history. `$make-no-mistakes` is the risk-proportionate 2x entrypoint;
 `$crosscheck` remains the independent verifier. Both ship in the existing
 `crosscheck@independent-qa-agent` plugin. The marketplace's visible name changes;
@@ -16,10 +16,11 @@ explicit `make-no-mistakes` installer name. Existing install defaults are unchan
 
 ## Historical Crosscheck migration
 
-Crosscheck is maintained by 2x Growth Agency in `2xgrowthagency/crosscheck`.
+Crosscheck is maintained by 2x Growth Agency in `2xgrowthagency/workboard-verify`.
 Version 0.3.0-rc.1 is a review candidate, not a release. The same organizational
-repository was renamed from `independent-qa-agent`; its installed marketplace
-machine identity remains `independent-qa-agent`. The visible brand is Crosscheck.
+repository was previously named `independent-qa-agent` and `crosscheck`. Its
+installed marketplace machine identity remains `independent-qa-agent`. The
+visible brand of the verifier is Crosscheck.
 
 The migration source is the public `jtcchan/workboard-qa-agent` commit
 `d89ab5aa67f84ac695bf03c7741cfe9fb7bbb019`, whose plugin metadata declares 0.2.1.

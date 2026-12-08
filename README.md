@@ -1,4 +1,4 @@
-# Make No Mistakes
+# workboard-verify
 
 QA skills and an offline verification CLI (`crosscheck`) that match checks to
 change risk and verify evidence against the exact version under review.
@@ -15,8 +15,8 @@ Install the `crosscheck` CLI (`0.3.0-rc.1`) from source into a new venv (no
 model account required):
 
 ```bash
-git clone https://github.com/2xgrowthagency/make-no-mistakes.git
-cd make-no-mistakes
+git clone https://github.com/2xgrowthagency/workboard-verify.git
+cd workboard-verify
 ./scripts/install-runtime.sh .venv-crosscheck
 .venv-crosscheck/bin/crosscheck evaluate --help
 ```
@@ -28,7 +28,7 @@ Refuses to overwrite an existing `.venv-crosscheck`.
 **Good at**
 
 - Scaling QA to risk via the
-  [Make No Mistakes skill](plugins/crosscheck/skills/make-no-mistakes/SKILL.md):
+  [umbrella QA skill](plugins/crosscheck/skills/make-no-mistakes/SKILL.md):
   diff checks for small edits; focused tests and independent verification for
   riskier code, UI, document, or data changes.
 - Checking an evidence bundle (including desktop/mobile screenshots and ordered

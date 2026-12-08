@@ -1,9 +1,9 @@
 ---
 name: "make-no-mistakes"
-description: "Make no mistakes / pre-merge QA: select risk-based checks, conditional Kun Chen pipeline, and independent Crosscheck with live UI evidence."
+description: "workboard-verify pre-merge QA for requests to make no mistakes: select risk-based checks, conditional Kun Chen pipeline, and independent Crosscheck with live UI evidence."
 ---
 
-# Make No Mistakes
+# workboard-verify umbrella skill
 
 Use when the user says “make no mistakes”, invokes `$make-no-mistakes`, or requests risk-proportionate verification before completed-issue closure or PR merge. This is the 2x umbrella workflow, not Kun Chen's `no-mistakes` skill or CLI. Crosscheck remains the independent verification engine.
 
